@@ -2,13 +2,12 @@ import type { DeliveryMethod, OrderStatus, PaymentMethod } from "@/types";
 
 export const COMPANY = {
   brand: "MAK Nameštaj",
-  legalName: "MAK PRO TRADE DOO Kruševac",
+  legalName: "MAK PRO TRADE DOO",
   pib: "112107361",
   mb: "21608718",
   phone: "064 401 6015",
   phoneHref: "tel:+381644016015",
   email: "nmtradekrusevac@gmail.com",
-  city: "Kruševac",
 } as const;
 
 export const NAV_LINKS = [

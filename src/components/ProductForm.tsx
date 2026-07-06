@@ -1,16 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
+import { ProductImageUpload } from "@/components/ProductImageUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  createProduct,
-  updateProduct,
-  uploadProductImage,
-} from "@/lib/actions/products";
+import { createProduct, updateProduct } from "@/lib/actions/products";
 import type { Category, Product } from "@/types";
 
 interface ProductFormProps {
@@ -20,30 +17,10 @@ interface ProductFormProps {
 
 export function ProductForm({ categories, product }: ProductFormProps) {
   const [mainImageUrl, setMainImageUrl] = useState(product?.main_image_url ?? "");
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isUploading, startUpload] = useTransition();
 
   const action = product
     ? updateProduct.bind(null, product.id)
     : createProduct;
-
-  function handleUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    startUpload(async () => {
-      const result = await uploadProductImage(formData);
-      if (result.error) {
-        setUploadError(result.error);
-        return;
-      }
-      setUploadError(null);
-      setMainImageUrl(result.url ?? "");
-    });
-  }
 
   return (
     <form action={action} className="space-y-6">
@@ -148,23 +125,12 @@ export function ProductForm({ categories, product }: ProductFormProps) {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="mainImage">Glavna slika</Label>
-        <Input
-          id="mainImage"
-          type="file"
-          accept="image/*"
-          onChange={handleUpload}
-          disabled={isUploading}
-        />
-        {uploadError ? (
-          <p className="text-sm text-destructive">{uploadError}</p>
-        ) : null}
-        <input type="hidden" name="mainImageUrl" value={mainImageUrl} />
-        {mainImageUrl ? (
-          <p className="break-all text-xs text-muted-foreground">{mainImageUrl}</p>
-        ) : null}
-      </div>
+      <ProductImageUpload
+        label="Glavna slika"
+        value={mainImageUrl}
+        onChange={setMainImageUrl}
+      />
+      <input type="hidden" name="mainImageUrl" value={mainImageUrl} />
 
       <div className="flex flex-wrap gap-6">
         <label className="flex items-center gap-2 text-sm">

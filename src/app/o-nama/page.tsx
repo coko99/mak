@@ -8,7 +8,7 @@ import { COMPANY } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "O nama | MAK Nameštaj",
-  description: `Saznajte više o ${COMPANY.brand} — pouzdan partner za opremanje doma u Kruševcu.`,
+  description: `Saznajte više o ${COMPANY.brand} — pouzdan partner za opremanje doma.`,
 };
 
 export default function AboutPage() {

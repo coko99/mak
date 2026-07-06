@@ -1,22 +1,36 @@
 import Link from "next/link";
 
+import { BrandMark } from "@/components/BrandMark";
+
 import { COMPANY, NAV_LINKS } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border/70 bg-secondary/40">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-3 lg:px-8">
+    <footer className="relative mt-auto overflow-hidden bg-[#151515] text-[#F8F5EF]">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D6B25E]/30 to-transparent"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-[#D6B25E]/5 blur-[80px]"
+        aria-hidden
+      />
+
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-3 lg:px-8 lg:py-20">
         <div>
-          <h3 className="text-lg font-semibold text-primary">{COMPANY.brand}</h3>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          <BrandMark onDark linked={false} />
+          <p className="mt-5 text-sm leading-6 text-[#F8F5EF]/45">
             {COMPANY.legalName}
           </p>
-          <dl className="mt-4 space-y-1 text-sm text-muted-foreground">
+          <dl className="mt-5 space-y-1.5 text-sm text-[#F8F5EF]/45">
             <div>PIB: {COMPANY.pib}</div>
             <div>Matični broj: {COMPANY.mb}</div>
             <div>
               Telefon:{" "}
-              <a href={COMPANY.phoneHref} className="text-primary hover:underline">
+              <a
+                href={COMPANY.phoneHref}
+                className="text-[#F3DFA2]/80 transition hover:text-[#F3DFA2]"
+              >
                 {COMPANY.phone}
               </a>
             </div>
@@ -24,7 +38,7 @@ export function Footer() {
               Email:{" "}
               <a
                 href={`mailto:${COMPANY.email}`}
-                className="text-primary hover:underline"
+                className="text-[#F3DFA2]/80 transition hover:text-[#F3DFA2]"
               >
                 {COMPANY.email}
               </a>
@@ -33,15 +47,13 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Navigacija
-          </h4>
-          <nav className="mt-4 flex flex-col gap-2">
+          <h4 className="text-gold-label text-[#F3DFA2]/80">Navigacija</h4>
+          <nav className="mt-5 flex flex-col gap-2.5">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm text-muted-foreground hover:text-primary"
+                className="text-sm text-[#F8F5EF]/50 transition hover:text-[#F3DFA2]"
               >
                 {link.label}
               </Link>
@@ -50,17 +62,15 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Kupovina
-          </h4>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Poručivanje je jednostavno — dodajte proizvode u korpu, popunite
-            podatke i pošaljite porudžbinu. Kontaktiraćemo vas radi potvrde
-            dostupnosti i dogovora.
+          <h4 className="text-gold-label text-[#F3DFA2]/80">Kupovina</h4>
+          <p className="mt-5 text-sm leading-7 text-[#F8F5EF]/45">
+            Dodajte proizvode u korpu, popunite podatke i pošaljite porudžbinu.
+            Kontaktiraćemo vas radi potvrde dostupnosti i dogovora.
           </p>
         </div>
       </div>
-      <div className="border-t border-border/60 py-4 text-center text-xs text-muted-foreground">
+
+      <div className="relative border-t border-[#F8F5EF]/8 py-5 text-center text-xs text-[#F8F5EF]/30">
         © {new Date().getFullYear()} {COMPANY.legalName}. Sva prava zadržana.
       </div>
     </footer>

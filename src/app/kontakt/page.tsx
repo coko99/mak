@@ -48,7 +48,6 @@ export default function ContactPage() {
               <div>{COMPANY.legalName}</div>
               <div>PIB: {COMPANY.pib}</div>
               <div>Matični broj: {COMPANY.mb}</div>
-              <div>{COMPANY.city}</div>
             </dl>
           </div>
         </div>

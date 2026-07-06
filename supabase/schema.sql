@@ -1,5 +1,5 @@
 -- MAK Nameštaj — Supabase schema
--- Run in Supabase SQL Editor, then create Storage bucket: product-images (public read)
+-- Run in Supabase SQL Editor, then create Storage bucket: product scripts/setup-storage.mjs
 
 -- Enums
 CREATE TYPE order_status AS ENUM (
@@ -210,4 +210,4 @@ CREATE POLICY "Admin manage categories" ON categories
     EXISTS (SELECT 1 FROM admin_users WHERE user_id = auth.uid())
   );
 
--- Storage: create bucket `product-images` as public in Supabase dashboard
+-- Storage: run scripts/setup-storage.mjs and supabase/storage.sql

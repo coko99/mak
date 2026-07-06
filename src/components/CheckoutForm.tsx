@@ -23,7 +23,7 @@ import { formatPrice } from "@/lib/utils";
 const initialState: CreateOrderState = {};
 
 export function CheckoutForm() {
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, isReady } = useCart();
   const router = useRouter();
   const [state, formAction, pending] = useActionState(
     createOrder,
@@ -31,10 +31,17 @@ export function CheckoutForm() {
   );
 
   useEffect(() => {
+    if (!isReady) return;
     if (items.length === 0) {
       router.replace("/korpa");
     }
-  }, [items.length, router]);
+  }, [items.length, isReady, router]);
+
+  if (!isReady) {
+    return (
+      <p className="text-sm text-muted-foreground">Učitavanje korpe...</p>
+    );
+  }
 
   return (
     <form action={formAction} className="space-y-6">

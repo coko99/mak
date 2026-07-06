@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
 import { useCart } from "@/components/CartProvider";
@@ -16,6 +16,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 
 export function CartDrawer() {
+  const router = useRouter();
   const {
     items,
     subtotal,
@@ -24,6 +25,11 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useCart();
+
+  function goTo(path: string) {
+    closeCart();
+    router.push(path);
+  }
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
@@ -60,13 +66,13 @@ export function CartDrawer() {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col gap-2">
-                  <Link
-                    href={`/proizvodi/${item.slug}`}
-                    className="font-medium hover:text-primary"
-                    onClick={closeCart}
+                  <button
+                    type="button"
+                    className="text-left font-medium hover:text-primary"
+                    onClick={() => goTo(`/proizvodi/${item.slug}`)}
                   >
                     {item.name}
-                  </Link>
+                  </button>
                   <p className="text-sm font-semibold text-primary">
                     {formatPrice(item.price)}
                   </p>
@@ -116,20 +122,20 @@ export function CartDrawer() {
             <span>Ukupno</span>
             <span>{formatPrice(subtotal)}</span>
           </div>
-          <Button asChild className="w-full" disabled={items.length === 0}>
-            <Link href="/korpa" onClick={closeCart}>
-              Pogledaj korpu
-            </Link>
+          <Button
+            className="w-full"
+            disabled={items.length === 0}
+            onClick={() => goTo("/korpa")}
+          >
+            Pogledaj korpu
           </Button>
           <Button
-            asChild
             variant="outline"
             className="w-full"
             disabled={items.length === 0}
+            onClick={() => goTo("/checkout")}
           >
-            <Link href="/checkout" onClick={closeCart}>
-              Nastavi na checkout
-            </Link>
+            Nastavi na checkout
           </Button>
         </SheetFooter>
       </SheetContent>

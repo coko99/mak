@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
-
-import { hasSupabaseEnv } from "@/lib/env";
-import { updateSession } from "@/lib/supabase/middleware";
 import { createServerClient } from "@supabase/ssr";
+
+import { env, hasSupabaseEnv } from "@/lib/env";
+import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -15,8 +15,8 @@ export async function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      env.supabase.url(),
+      env.supabase.anonKey(),
       {
         cookies: {
           getAll() {

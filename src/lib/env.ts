@@ -6,11 +6,23 @@ function required(name: string): string {
   return value;
 }
 
+function getSupabaseAnonKey(): string {
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!key) {
+    throw new Error(
+      "Missing environment variable: NEXT_PUBLIC_SUPABASE_ANON_KEY or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    );
+  }
+  return key;
+}
+
 export const env = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   supabase: {
     url: () => required("NEXT_PUBLIC_SUPABASE_URL"),
-    anonKey: () => required("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
+    anonKey: getSupabaseAnonKey,
     serviceRoleKey: () => required("SUPABASE_SERVICE_ROLE_KEY"),
   },
   resend: {
@@ -24,7 +36,8 @@ export const env = {
 export function hasSupabaseEnv(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   );
 }
 
