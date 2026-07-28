@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 import { useCart } from "@/components/CartProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,8 +18,12 @@ import {
   type CreateOrderState,
 } from "@/lib/actions/create-order";
 import { formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const initialState: CreateOrderState = {};
+
+const selectClassName =
+  "flex h-10 w-full border border-[#E6D8C5] bg-[#F7F3EA] px-3 py-2 text-sm outline-none focus:border-[#D6B25E]/60 focus:ring-1 focus:ring-[#D6B25E]/20";
 
 export function CheckoutForm() {
   const { items, subtotal, isReady } = useCart();
@@ -39,12 +42,12 @@ export function CheckoutForm() {
 
   if (!isReady) {
     return (
-      <p className="text-sm text-muted-foreground">Učitavanje korpe...</p>
+      <p className="text-sm text-[#5c5348]">Učitavanje korpe...</p>
     );
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} className="premium-form-panel space-y-6">
       <input type="hidden" name="cart" value={JSON.stringify(items)} />
 
       {state.error ? (
@@ -53,93 +56,131 @@ export function CheckoutForm() {
         </Alert>
       ) : null}
 
-      <Alert>
-        <AlertDescription>{CHECKOUT_NOTICE}</AlertDescription>
-      </Alert>
+      <div className="premium-notice">{CHECKOUT_NOTICE}</div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="customerName">Ime i prezime *</Label>
-          <Input id="customerName" name="customerName" required />
-          {state.fieldErrors?.customerName ? (
-            <p className="text-sm text-destructive">
-              {state.fieldErrors.customerName[0]}
-            </p>
-          ) : null}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="customerPhone">Telefon *</Label>
-          <Input id="customerPhone" name="customerPhone" required />
-        </div>
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="customerEmail">Email *</Label>
-          <Input
-            id="customerEmail"
-            name="customerEmail"
-            type="email"
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="customerCity">Grad *</Label>
-          <Input id="customerCity" name="customerCity" required />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="customerAddress">Adresa *</Label>
-          <Input id="customerAddress" name="customerAddress" required />
+      <div>
+        <p className="text-gold-label">Podaci kupca</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="customerName">Ime i prezime *</Label>
+            <Input
+              id="customerName"
+              name="customerName"
+              required
+              className="premium-input rounded-none"
+            />
+            {state.fieldErrors?.customerName ? (
+              <p className="text-sm text-destructive">
+                {state.fieldErrors.customerName[0]}
+              </p>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerPhone">Telefon *</Label>
+            <Input
+              id="customerPhone"
+              name="customerPhone"
+              required
+              className="premium-input rounded-none"
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="customerEmail">Email *</Label>
+            <Input
+              id="customerEmail"
+              name="customerEmail"
+              type="email"
+              required
+              className="premium-input rounded-none"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerCity">Grad *</Label>
+            <Input
+              id="customerCity"
+              name="customerCity"
+              required
+              className="premium-input rounded-none"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerAddress">Adresa *</Label>
+            <Input
+              id="customerAddress"
+              name="customerAddress"
+              required
+              className="premium-input rounded-none"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="deliveryMethod">Način dostave *</Label>
-          <select
-            id="deliveryMethod"
-            name="deliveryMethod"
-            defaultValue="pickup"
-            required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            {DELIVERY_METHODS.map((method) => (
-              <option key={method.value} value={method.value}>
-                {method.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="paymentMethod">Način plaćanja *</Label>
-          <select
-            id="paymentMethod"
-            name="paymentMethod"
-            defaultValue="agreement"
-            required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-          >
-            {PAYMENT_METHODS.map((method) => (
-              <option key={method.value} value={method.value}>
-                {method.label}
-              </option>
-            ))}
-          </select>
+      <div>
+        <p className="text-gold-label">Dostava i plaćanje</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="deliveryMethod">Način dostave *</Label>
+            <select
+              id="deliveryMethod"
+              name="deliveryMethod"
+              defaultValue="pickup"
+              required
+              className={selectClassName}
+            >
+              {DELIVERY_METHODS.map((method) => (
+                <option key={method.value} value={method.value}>
+                  {method.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="paymentMethod">Način plaćanja *</Label>
+            <select
+              id="paymentMethod"
+              name="paymentMethod"
+              defaultValue="agreement"
+              required
+              className={selectClassName}
+            >
+              {PAYMENT_METHODS.map((method) => (
+                <option key={method.value} value={method.value}>
+                  {method.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="note">Napomena</Label>
-        <Textarea id="note" name="note" rows={4} />
+        <Textarea
+          id="note"
+          name="note"
+          rows={4}
+          className="premium-input rounded-none"
+        />
       </div>
 
-      <div className="rounded-xl border border-border/70 bg-secondary/30 p-4">
-        <div className="flex items-center justify-between text-lg font-semibold">
-          <span>Ukupno za plaćanje</span>
-          <span>{formatPrice(subtotal)}</span>
+      <div className="premium-panel !bg-[#F7F3EA]">
+        <div className="flex items-center justify-between">
+          <span className="font-heading text-lg font-medium text-[#111111]">
+            Ukupno za plaćanje
+          </span>
+          <span className="catalog-product-price-sale text-2xl font-semibold">
+            {formatPrice(subtotal)}
+          </span>
         </div>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+      <button
+        type="submit"
+        className={cn("btn-gold-primary w-full justify-center")}
+        disabled={pending}
+      >
         {pending ? "Slanje porudžbine..." : "Pošalji porudžbinu"}
-      </Button>
+      </button>
     </form>
   );
 }

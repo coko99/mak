@@ -4,16 +4,23 @@ import { createServerClient } from "@supabase/ssr";
 import { env, hasSupabaseEnv } from "@/lib/env";
 import { updateSession } from "@/lib/supabase/middleware";
 
+function isProtectedAdminPath(pathname: string): boolean {
+  return pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!hasSupabaseEnv()) {
+    if (isProtectedAdminPath(pathname)) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
     return NextResponse.next();
   }
 
   let response = await updateSession(request);
 
-  if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
+  if (isProtectedAdminPath(pathname)) {
     const supabase = createServerClient(
       env.supabase.url(),
       env.supabase.anonKey(),
@@ -41,18 +48,6 @@ export async function middleware(request: NextRequest) {
 
     if (!user) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
-    }
-
-    const { data: adminUser } = await supabase
-      .from("admin_users")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (!adminUser) {
-      return NextResponse.redirect(
-        new URL("/admin/login?error=unauthorized", request.url),
-      );
     }
   }
 

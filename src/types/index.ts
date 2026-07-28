@@ -5,6 +5,24 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type AdminRole = "super_admin" | "staff";
+
+export interface AdminUser {
+  id: string;
+  user_id: string;
+  email: string;
+  role: AdminRole;
+  display_name: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminUserSummary extends AdminUser {
+  orders_closed: number;
+  revenue_closed: number;
+}
+
 export type DeliveryMethod = "pickup" | "delivery" | "phone_agreement";
 
 export type PaymentMethod = "agreement" | "on_delivery" | "bank_transfer";
@@ -19,9 +37,19 @@ export interface Category {
   created_at: string;
 }
 
+export interface ProductColor {
+  id: string;
+  name: string;
+  slug: string;
+  hex: string;
+  sort_order: number;
+  created_at: string;
+}
+
 export interface Product {
   id: string;
   category_id: string;
+  color_id: string | null;
   name: string;
   slug: string;
   short_description: string | null;
@@ -39,6 +67,7 @@ export interface Product {
   created_at: string;
   updated_at: string;
   category?: Category | null;
+  product_color?: ProductColor | null;
   product_images?: ProductImage[];
 }
 
@@ -65,9 +94,16 @@ export interface Order {
   delivery_price: number;
   total: number;
   status: OrderStatus;
+  handled_by: string | null;
+  closed_by: string | null;
+  closed_at: string | null;
+  status_updated_by: string | null;
   created_at: string;
   updated_at: string;
   order_items?: OrderItem[];
+  handled_by_admin?: AdminUser | null;
+  closed_by_admin?: AdminUser | null;
+  status_updated_by_admin?: AdminUser | null;
 }
 
 export interface OrderItem {

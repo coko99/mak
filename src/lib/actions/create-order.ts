@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { render } from "@react-email/render";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -8,10 +10,11 @@ import { NewOrderEmail } from "@/emails/NewOrderEmail";
 import { OrderConfirmationEmail } from "@/emails/OrderConfirmationEmail";
 import { env } from "@/lib/env";
 import { getResend } from "@/lib/resend";
+import { parseCartJson } from "@/lib/security/cart";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getProductsForCart } from "@/lib/queries/products";
 import { generateOrderNumber } from "@/lib/utils";
-import type { CartItem, CheckoutFormData } from "@/types";
+import type { CheckoutFormData } from "@/types";
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2, "Unesite ime i prezime"),
@@ -38,16 +41,12 @@ export async function createOrder(
     return { error: "Korpa je prazna." };
   }
 
-  let cartItems: CartItem[];
-  try {
-    cartItems = JSON.parse(rawCart) as CartItem[];
-  } catch {
-    return { error: "Neispravna korpa." };
+  const cartResult = parseCartJson(rawCart);
+  if ("error" in cartResult) {
+    return { error: cartResult.error };
   }
 
-  if (cartItems.length === 0) {
-    return { error: "Korpa je prazna." };
-  }
+  const cartItems = cartResult.data;
 
   const parsed = checkoutSchema.safeParse({
     customerName: formData.get("customerName"),
@@ -89,6 +88,10 @@ export async function createOrder(
     const price = Number(product.price);
     const quantity = cartItem.quantity;
 
+    if (!Number.isFinite(price) || price < 0) {
+      throw new Error("Invalid product price");
+    }
+
     return {
       product_id: product.id,
       product_name: product.name,
@@ -105,6 +108,7 @@ export async function createOrder(
   const deliveryPrice = 0;
   const total = subtotal + deliveryPrice;
   const orderNumber = generateOrderNumber();
+  const accessToken = randomUUID();
 
   const admin = createAdminClient();
 
@@ -112,6 +116,7 @@ export async function createOrder(
     .from("orders")
     .insert({
       order_number: orderNumber,
+      access_token: accessToken,
       customer_name: data.customerName,
       customer_phone: data.customerPhone,
       customer_email: data.customerEmail,
@@ -176,6 +181,6 @@ export async function createOrder(
   }
 
   redirect(
-    `/porudzbina-uspesna?order=${encodeURIComponent(order.order_number)}`,
+    `/porudzbina-uspesna?order=${encodeURIComponent(order.order_number)}&token=${encodeURIComponent(accessToken)}`,
   );
 }

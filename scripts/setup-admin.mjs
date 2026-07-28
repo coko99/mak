@@ -17,7 +17,14 @@ if (!url || !serviceKey) {
 }
 
 const email = process.env.ADMIN_EMAIL ?? "nmtradekrusevac@gmail.com";
-const password = process.env.ADMIN_PASSWORD ?? "MakAdmin2026!";
+const password = process.env.ADMIN_PASSWORD;
+
+if (!password || password.length < 12) {
+  console.error(
+    "Postavite ADMIN_PASSWORD u .env.local (minimum 12 karaktera) pre pokretanja skripte.",
+  );
+  process.exit(1);
+}
 
 const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -60,7 +67,13 @@ if (!user) {
 }
 
 const { error: adminRowError } = await admin.from("admin_users").upsert(
-  { user_id: user.id, email },
+  {
+    user_id: user.id,
+    email,
+    role: "super_admin",
+    display_name: email.split("@")[0],
+    is_active: true,
+  },
   { onConflict: "user_id" },
 );
 
@@ -119,5 +132,5 @@ if (!existingProduct) {
 console.log("\n--- Admin login ---");
 console.log("URL:      http://localhost:3000/admin/login");
 console.log("Email:    ", email);
-console.log("Lozinka:  ", password);
-console.log("\nPromeni lozinku nakon prve prijave.");
+console.log("\nLozinka je postavljena iz ADMIN_PASSWORD u .env.local.");
+console.log("Promeni lozinku nakon prve prijave.");

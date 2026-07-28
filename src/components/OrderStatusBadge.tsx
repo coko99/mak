@@ -4,16 +4,19 @@ import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@/types";
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
-  new: "bg-blue-100 text-blue-800",
-  confirmed: "bg-emerald-100 text-emerald-800",
-  in_progress: "bg-amber-100 text-amber-800",
-  delivered: "bg-primary/10 text-primary",
-  cancelled: "bg-destructive/10 text-destructive",
+  new: "border-blue-400/25 bg-blue-500/15 text-blue-200",
+  confirmed: "border-emerald-400/25 bg-emerald-500/15 text-emerald-200",
+  in_progress: "border-amber-400/25 bg-amber-500/15 text-amber-200",
+  delivered: "border-[#D6B25E]/30 bg-[#D6B25E]/15 text-[#F3DFA2]",
+  cancelled: "border-red-400/25 bg-red-500/15 text-red-200",
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <Badge className={cn("font-medium", STATUS_STYLES[status])}>
+    <Badge
+      variant="outline"
+      className={cn("font-medium", STATUS_STYLES[status])}
+    >
       {ORDER_STATUS_LABELS[status]}
     </Badge>
   );

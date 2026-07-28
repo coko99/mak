@@ -1,13 +1,19 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { logAdminActivity } from "@/lib/admin/activity-log";
 import { requireAdmin } from "@/lib/auth";
 import { STORAGE_BUCKET } from "@/lib/constants";
+import {
+  sanitizeImageExtension,
+  validateProductImage,
+} from "@/lib/security/upload";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 
 const productSchema = z.object({
@@ -19,7 +25,10 @@ const productSchema = z.object({
   price: z.coerce.number().min(0),
   oldPrice: z.coerce.number().optional().nullable(),
   dimensions: z.string().optional(),
-  color: z.string().optional(),
+  colorId: z
+    .union([z.string().uuid(), z.literal("")])
+    .optional()
+    .transform((val) => (val === "" ? null : val)),
   material: z.string().optional(),
   availability: z.string().optional(),
   mainImageUrl: z.string().optional(),
@@ -29,7 +38,7 @@ const productSchema = z.object({
 });
 
 export async function createProduct(formData: FormData) {
-  await requireAdmin();
+  const { profile } = await requireAdmin();
 
   const parsed = productSchema.safeParse({
     name: formData.get("name"),
@@ -40,7 +49,7 @@ export async function createProduct(formData: FormData) {
     price: formData.get("price"),
     oldPrice: formData.get("oldPrice") || null,
     dimensions: formData.get("dimensions") || undefined,
-    color: formData.get("color") || undefined,
+    colorId: formData.get("colorId") || null,
     material: formData.get("material") || undefined,
     availability: formData.get("availability") || undefined,
     mainImageUrl: formData.get("mainImageUrl") || undefined,
@@ -53,37 +62,62 @@ export async function createProduct(formData: FormData) {
     redirect("/admin/proizvodi/novi?error=validation");
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("products").insert({
-    name: parsed.data.name,
-    slug: parsed.data.slug,
-    category_id: parsed.data.categoryId,
-    short_description: parsed.data.shortDescription ?? null,
-    description: parsed.data.description ?? null,
-    price: parsed.data.price,
-    old_price: parsed.data.oldPrice ?? null,
-    dimensions: parsed.data.dimensions ?? null,
-    color: parsed.data.color ?? null,
-    material: parsed.data.material ?? null,
-    availability: parsed.data.availability ?? null,
-    main_image_url: parsed.data.mainImageUrl ?? null,
-    is_active: parsed.data.isActive,
-    is_featured: parsed.data.isFeatured,
-    is_on_sale: parsed.data.isOnSale,
-  });
+  const supabase = createAdminClient();
 
-  if (error) {
-    console.error("createProduct error:", error.message);
+  let colorName: string | null = null;
+  if (parsed.data.colorId) {
+    const { data: colorRow } = await supabase
+      .from("colors")
+      .select("name")
+      .eq("id", parsed.data.colorId)
+      .maybeSingle();
+    colorName = colorRow?.name ?? null;
+  }
+
+  const { data: created, error } = await supabase
+    .from("products")
+    .insert({
+      name: parsed.data.name,
+      slug: parsed.data.slug,
+      category_id: parsed.data.categoryId,
+      short_description: parsed.data.shortDescription ?? null,
+      description: parsed.data.description ?? null,
+      price: parsed.data.price,
+      old_price: parsed.data.oldPrice ?? null,
+      dimensions: parsed.data.dimensions ?? null,
+      color_id: parsed.data.colorId ?? null,
+      color: colorName,
+      material: parsed.data.material ?? null,
+      availability: parsed.data.availability ?? null,
+      main_image_url: parsed.data.mainImageUrl ?? null,
+      is_active: parsed.data.isActive,
+      is_featured: parsed.data.isFeatured,
+      is_on_sale: parsed.data.isOnSale,
+    })
+    .select("id")
+    .single();
+
+  if (error || !created) {
+    console.error("createProduct error:", error?.message);
     redirect("/admin/proizvodi/novi?error=save");
   }
 
+  await logAdminActivity({
+    adminUserId: profile.id,
+    action: "product_created",
+    entityType: "product",
+    entityId: created.id,
+    entityLabel: parsed.data.name,
+  });
+
   revalidatePath("/admin/proizvodi");
+  revalidatePath("/admin");
   revalidatePath("/proizvodi");
   redirect("/admin/proizvodi");
 }
 
 export async function updateProduct(productId: string, formData: FormData) {
-  await requireAdmin();
+  const { profile } = await requireAdmin();
 
   const parsed = productSchema.safeParse({
     name: formData.get("name"),
@@ -94,7 +128,7 @@ export async function updateProduct(productId: string, formData: FormData) {
     price: formData.get("price"),
     oldPrice: formData.get("oldPrice") || null,
     dimensions: formData.get("dimensions") || undefined,
-    color: formData.get("color") || undefined,
+    colorId: formData.get("colorId") || null,
     material: formData.get("material") || undefined,
     availability: formData.get("availability") || undefined,
     mainImageUrl: formData.get("mainImageUrl") || undefined,
@@ -107,7 +141,18 @@ export async function updateProduct(productId: string, formData: FormData) {
     redirect(`/admin/proizvodi/${productId}?error=validation`);
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
+
+  let colorName: string | null = null;
+  if (parsed.data.colorId) {
+    const { data: colorRow } = await supabase
+      .from("colors")
+      .select("name")
+      .eq("id", parsed.data.colorId)
+      .maybeSingle();
+    colorName = colorRow?.name ?? null;
+  }
+
   const { error } = await supabase
     .from("products")
     .update({
@@ -119,7 +164,8 @@ export async function updateProduct(productId: string, formData: FormData) {
       price: parsed.data.price,
       old_price: parsed.data.oldPrice ?? null,
       dimensions: parsed.data.dimensions ?? null,
-      color: parsed.data.color ?? null,
+      color_id: parsed.data.colorId ?? null,
+      color: colorName,
       material: parsed.data.material ?? null,
       availability: parsed.data.availability ?? null,
       main_image_url: parsed.data.mainImageUrl ?? null,
@@ -134,16 +180,32 @@ export async function updateProduct(productId: string, formData: FormData) {
     redirect(`/admin/proizvodi/${productId}?error=save`);
   }
 
+  await logAdminActivity({
+    adminUserId: profile.id,
+    action: "product_updated",
+    entityType: "product",
+    entityId: productId,
+    entityLabel: parsed.data.name,
+  });
+
   revalidatePath("/admin/proizvodi");
+  revalidatePath("/admin");
   revalidatePath("/proizvodi");
   revalidatePath(`/proizvodi/${parsed.data.slug}`);
   redirect("/admin/proizvodi");
 }
 
 export async function deactivateProduct(productId: string): Promise<void> {
-  await requireAdmin();
+  const { profile } = await requireAdmin();
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
+
+  const { data: existing } = await supabase
+    .from("products")
+    .select("name")
+    .eq("id", productId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("products")
     .update({ is_active: false })
@@ -154,7 +216,16 @@ export async function deactivateProduct(productId: string): Promise<void> {
     return;
   }
 
+  await logAdminActivity({
+    adminUserId: profile.id,
+    action: "product_deactivated",
+    entityType: "product",
+    entityId: productId,
+    entityLabel: existing?.name ?? productId,
+  });
+
   revalidatePath("/admin/proizvodi");
+  revalidatePath("/admin");
   revalidatePath("/proizvodi");
 }
 
@@ -169,9 +240,14 @@ export async function uploadProductImage(formData: FormData): Promise<
     return { error: "Izaberite sliku." };
   }
 
+  const validationError = validateProductImage(file);
+  if (validationError) {
+    return { error: validationError };
+  }
+
   const admin = createAdminClient();
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const ext = sanitizeImageExtension(file);
+  const path = `${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
 
   const { error } = await admin.storage
     .from(STORAGE_BUCKET)
@@ -200,7 +276,7 @@ export async function createCategory(formData: FormData): Promise<void> {
     return;
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { error } = await supabase.from("categories").insert({
     name,
     slug: slugify(name),

@@ -18,7 +18,7 @@ export function CategoryForm() {
           await createCategory(formData);
         });
       }}
-      className="grid gap-4 rounded-xl border border-border/70 bg-card p-6 sm:grid-cols-2"
+      className="admin-card admin-form grid sm:grid-cols-2"
     >
       <div className="space-y-2">
         <Label htmlFor="name">Naziv kategorije</Label>

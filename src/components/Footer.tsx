@@ -47,7 +47,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-gold-label text-[#F3DFA2]/80">Navigacija</h4>
+          <h4 className="text-gold-label opacity-80">Navigacija</h4>
           <nav className="mt-5 flex flex-col gap-2.5">
             {NAV_LINKS.map((link) => (
               <Link
@@ -62,7 +62,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h4 className="text-gold-label text-[#F3DFA2]/80">Kupovina</h4>
+          <h4 className="text-gold-label opacity-80">Kupovina</h4>
           <p className="mt-5 text-sm leading-7 text-[#F8F5EF]/45">
             Dodajte proizvode u korpu, popunite podatke i pošaljite porudžbinu.
             Kontaktiraćemo vas radi potvrde dostupnosti i dogovora.
@@ -70,8 +70,27 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="relative border-t border-[#F8F5EF]/8 py-5 text-center text-xs text-[#F8F5EF]/30">
-        © {new Date().getFullYear()} {COMPANY.legalName}. Sva prava zadržana.
+      <div className="relative border-t border-[#F8F5EF]/8 py-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-[#F8F5EF]/30 sm:flex-row sm:px-6 lg:px-8">
+          <p>
+            © {new Date().getFullYear()} {COMPANY.legalName}. Sva prava
+            zadržana.
+          </p>
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link
+              href="/politika-privatnosti"
+              className="transition hover:text-[#F3DFA2]"
+            >
+              Politika privatnosti
+            </Link>
+            <Link
+              href="/politika-privatnosti#kolacici"
+              className="transition hover:text-[#F3DFA2]"
+            >
+              Kolačići
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { getAdminDisplayName } from "@/lib/admin-display";
 import {
   Table,
   TableBody,
@@ -16,15 +17,17 @@ export default async function AdminOrdersPage() {
   const orders = await getOrders();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Porudžbine</h1>
-        <p className="mt-2 text-muted-foreground">
-          Pregled i upravljanje svim porudžbinama.
-        </p>
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Porudžbine</h1>
+          <p className="admin-page-description">
+            Pregled i upravljanje svim porudžbinama.
+          </p>
+        </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/70">
+      <div className="admin-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -32,6 +35,7 @@ export default async function AdminOrdersPage() {
               <TableHead>Kupac</TableHead>
               <TableHead>Dostava</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Zatvorio</TableHead>
               <TableHead className="text-right">Ukupno</TableHead>
             </TableRow>
           </TableHeader>
@@ -41,19 +45,22 @@ export default async function AdminOrdersPage() {
                 <TableCell>
                   <Link
                     href={`/admin/porudzbine/${order.id}`}
-                    className="font-medium text-primary hover:underline"
+                    className="admin-table-link"
                   >
                     {order.order_number}
                   </Link>
                 </TableCell>
                 <TableCell>{order.customer_name}</TableCell>
-                <TableCell>
-                  {getDeliveryLabel(order.delivery_method)}
-                </TableCell>
+                <TableCell>{getDeliveryLabel(order.delivery_method)}</TableCell>
                 <TableCell>
                   <OrderStatusBadge status={order.status} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell>
+                  {order.closed_by_admin
+                    ? getAdminDisplayName(order.closed_by_admin)
+                    : "—"}
+                </TableCell>
+                <TableCell className="text-right font-semibold text-[#F3DFA2]">
                   {formatPrice(Number(order.total))}
                 </TableCell>
               </TableRow>

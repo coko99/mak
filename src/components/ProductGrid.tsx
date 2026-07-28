@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/ProductCard";
+import Link from "next/link";
 import type { Product } from "@/types";
 
 interface ProductGridProps {
@@ -12,8 +13,11 @@ export function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-secondary/30 px-6 py-16 text-center">
-        <p className="text-muted-foreground">{emptyMessage}</p>
+      <div className="empty-state">
+        <p className="text-[#5c5348]">{emptyMessage}</p>
+        <Link href="/proizvodi" className="btn-gold-dark mt-6">
+          Pogledaj celu ponudu
+        </Link>
       </div>
     );
   }

@@ -18,11 +18,11 @@ export default async function AdminProductsPage() {
   const products = await getProducts({ includeInactive: true });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="admin-page">
+      <div className="admin-page-header">
         <div>
-          <h1 className="text-3xl font-bold">Proizvodi</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="admin-page-title">Proizvodi</h1>
+          <p className="admin-page-description">
             Dodajte, izmenite ili deaktivirajte proizvode.
           </p>
         </div>
@@ -31,7 +31,7 @@ export default async function AdminProductsPage() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/70">
+      <div className="admin-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -54,7 +54,9 @@ export default async function AdminProductsPage() {
                   </div>
                 </TableCell>
                 <TableCell>{product.category?.name ?? "—"}</TableCell>
-                <TableCell>{formatPrice(Number(product.price))}</TableCell>
+                <TableCell className="text-[#F3DFA2]">
+                  {formatPrice(Number(product.price))}
+                </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">
                     {product.is_active ? (

@@ -1,18 +1,26 @@
 import { ProductForm } from "@/components/ProductForm";
 import { getCategories } from "@/lib/queries/categories";
+import { getColors } from "@/lib/queries/colors";
 
 export default async function NewProductPage() {
-  const categories = await getCategories();
+  const [categories, colors] = await Promise.all([
+    getCategories(),
+    getColors(),
+  ]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Novi proizvod</h1>
-        <p className="mt-2 text-muted-foreground">
-          Dodajte novi proizvod u katalog.
-        </p>
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Novi proizvod</h1>
+          <p className="admin-page-description">
+            Dodajte novi proizvod u katalog.
+          </p>
+        </div>
       </div>
-      <ProductForm categories={categories} />
+      <div className="admin-card admin-card-padded">
+        <ProductForm categories={categories} colors={colors} />
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -6,6 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatPrice(value: number): string {
+  if (value <= 0) return "Po dogovoru";
   return new Intl.NumberFormat("sr-RS", {
     style: "currency",
     currency: "RSD",
@@ -28,7 +31,7 @@ export function slugify(text: string): string {
 export function generateOrderNumber(): string {
   const now = new Date();
   const date = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const random = Math.floor(1000 + Math.random() * 9000);
+  const random = randomBytes(4).toString("hex").toUpperCase();
   return `MAK-${date}-${random}`;
 }
 

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { ProductForm } from "@/components/ProductForm";
 import { getCategories } from "@/lib/queries/categories";
+import { getColors } from "@/lib/queries/colors";
 import { getProductById } from "@/lib/queries/products";
 
 interface EditProductPageProps {
@@ -10,20 +11,25 @@ interface EditProductPageProps {
 
 export default async function EditProductPage({ params }: EditProductPageProps) {
   const { id } = await params;
-  const [product, categories] = await Promise.all([
+  const [product, categories, colors] = await Promise.all([
     getProductById(id),
     getCategories(),
+    getColors(),
   ]);
 
   if (!product) notFound();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Izmena proizvoda</h1>
-        <p className="mt-2 text-muted-foreground">{product.name}</p>
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Izmena proizvoda</h1>
+          <p className="admin-page-description">{product.name}</p>
+        </div>
       </div>
-      <ProductForm categories={categories} product={product} />
+      <div className="admin-card admin-card-padded">
+        <ProductForm categories={categories} colors={colors} product={product} />
+      </div>
     </div>
   );
 }

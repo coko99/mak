@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Montserrat } from "next/font/google";
 
+import { CookieConsent } from "@/components/CookieConsent";
+import { SupportChatWidget } from "@/components/SupportChatWidget";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -39,6 +41,8 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-background font-sans text-foreground">
         {children}
+        <SupportChatWidget />
+        <CookieConsent />
       </body>
     </html>
   );

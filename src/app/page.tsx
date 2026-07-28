@@ -11,34 +11,8 @@ import { Header } from "@/components/Header";
 import { CartProvider } from "@/components/CartProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { COMPANY } from "@/lib/constants";
+import { getCategories } from "@/lib/queries/categories";
 import { getProducts } from "@/lib/queries/products";
-
-const SHOWCASE_CATEGORIES = [
-  {
-    title: "Garniture",
-    description: "Prostrane garniture za dnevni boravak i porodično uživanje.",
-    href: "/kategorije/garniture",
-    image: "/images/categories/category-garniture.png",
-  },
-  {
-    title: "Stolice",
-    description: "Stolice koje spajaju udobnost, dizajn i praktičnost.",
-    href: "/kategorije/stolice",
-    image: "/images/categories/category-stolice.png",
-  },
-  {
-    title: "Stolovi",
-    description: "Stolovi za trpezariju, dnevni boravak i moderan dom.",
-    href: "/kategorije/stolovi",
-    image: "/images/categories/category-stolovi.png",
-  },
-  {
-    title: "Fotelje",
-    description: "Fotelje za opuštanje i stilski akcent u prostoru.",
-    href: "/kategorije/fotelje",
-    image: "/images/categories/category-fotelje.png",
-  },
-];
 
 const FEATURES = [
   {
@@ -59,11 +33,14 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
-  const featuredProducts = await getProducts({ featured: true, limit: 4 });
+  const [featuredProducts, categories] = await Promise.all([
+    getProducts({ featured: true, limit: 20 }),
+    getCategories(),
+  ]);
   const showcaseProducts =
     featuredProducts.length > 0
       ? featuredProducts
-      : await getProducts({ limit: 4 });
+      : await getProducts({ limit: 20 });
 
   return (
     <CartProvider>
@@ -73,11 +50,11 @@ export default async function HomePage() {
       </div>
 
       <main className="bg-[#F7F3EA]">
-        <CategoriesSection categories={SHOWCASE_CATEGORIES} />
-
-        <PremiumFeaturesSection features={FEATURES} brand={COMPANY.brand} />
+        <CategoriesSection categories={categories} />
 
         <FeaturedProductsSection products={showcaseProducts} />
+
+        <PremiumFeaturesSection features={FEATURES} brand={COMPANY.brand} />
       </main>
 
       <Footer />

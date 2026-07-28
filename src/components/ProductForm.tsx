@@ -8,14 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createProduct, updateProduct } from "@/lib/actions/products";
-import type { Category, Product } from "@/types";
+import type { Category, Product, ProductColor } from "@/types";
 
 interface ProductFormProps {
   categories: Category[];
+  colors: ProductColor[];
   product?: Product;
 }
 
-export function ProductForm({ categories, product }: ProductFormProps) {
+export function ProductForm({ categories, colors, product }: ProductFormProps) {
   const [mainImageUrl, setMainImageUrl] = useState(product?.main_image_url ?? "");
 
   const action = product
@@ -104,8 +105,20 @@ export function ProductForm({ categories, product }: ProductFormProps) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="color">Boja</Label>
-          <Input id="color" name="color" defaultValue={product?.color ?? ""} />
+          <Label htmlFor="colorId">Boja</Label>
+          <select
+            id="colorId"
+            name="colorId"
+            defaultValue={product?.color_id ?? ""}
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
+            <option value="">Bez boje</option>
+            {colors.map((color) => (
+              <option key={color.id} value={color.id}>
+                {color.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="space-y-2">
           <Label htmlFor="material">Materijal</Label>

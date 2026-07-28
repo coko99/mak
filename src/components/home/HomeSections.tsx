@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 
+import { CategoryGrid } from "@/components/CategoryCard";
+import { FeaturedProductsCarousel } from "@/components/home/FeaturedProductsCarousel";
 import { formatPrice } from "@/lib/utils";
-import type { Product } from "@/types";
+import type { Category, Product } from "@/types";
 
 interface PremiumFeature {
   icon: LucideIcon;
@@ -100,46 +102,6 @@ export function HomeProductCard({ product }: HomeProductCardProps) {
   );
 }
 
-function FeaturedProductCard({ product }: HomeProductCardProps) {
-  return (
-    <Link
-      href={`/proizvodi/${product.slug}`}
-      className="featured-product-card group relative block"
-    >
-      <div className="featured-product-card-inner overflow-hidden">
-        <div className="relative aspect-square bg-[#151515]">
-          {product.main_image_url ? (
-            <Image
-              src={product.main_image_url}
-              alt={product.name}
-              fill
-              className="object-contain p-8 transition duration-500 group-hover:scale-[1.03]"
-              sizes="(max-width: 768px) 50vw, 25vw"
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-sm text-[#F8F5EF]/30">
-              Nema slike
-            </div>
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        </div>
-        <div className="space-y-2 px-5 py-5">
-          <h3 className="text-sm font-bold tracking-[0.1em] text-[#F8F5EF] uppercase">
-            {product.name}
-          </h3>
-          {product.short_description ? (
-            <p className="line-clamp-2 text-xs leading-5 text-[#F8F5EF]/45">
-              {product.short_description}
-            </p>
-          ) : null}
-          <p className="featured-product-price text-base font-semibold">
-            {formatPrice(Number(product.price))}
-          </p>
-        </div>
-      </div>
-    </Link>
-  );
-}
 
 export function FeaturedProductsSection({ products }: { products: Product[] }) {
   return (
@@ -156,7 +118,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
           <div>
-            <p className="text-gold-label text-[#F3DFA2]">Premium izbor</p>
+            <p className="text-gold-label">Premium izbor</p>
             <h2 className="mt-4 font-heading text-3xl font-medium text-[#F8F5EF] sm:text-4xl lg:text-[2.75rem]">
               Izdvojeni proizvodi
             </h2>
@@ -171,11 +133,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
           </Link>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {products.map((product) => (
-            <FeaturedProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <FeaturedProductsCarousel products={products} />
       </div>
 
       <div
@@ -186,16 +144,7 @@ export function FeaturedProductsSection({ products }: { products: Product[] }) {
   );
 }
 
-export function CategoriesSection({
-  categories,
-}: {
-  categories: {
-    title: string;
-    description: string;
-    href: string;
-    image: string;
-  }[];
-}) {
+export function CategoriesSection({ categories }: { categories: Category[] }) {
   return (
     <section className="relative bg-[#F7F3EA] py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -205,51 +154,8 @@ export function CategoriesSection({
             Pronađite savršen komad
           </h2>
         </div>
-        <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-          {categories.map((category) => (
-            <CategoryShowcaseCard key={category.href} {...category} />
-          ))}
-        </div>
+        <CategoryGrid categories={categories} />
       </div>
     </section>
-  );
-}
-
-interface CategoryShowcaseCardProps {
-  title: string;
-  description: string;
-  href: string;
-  image: string;
-}
-
-export function CategoryShowcaseCard({
-  title,
-  description,
-  href,
-  image,
-}: CategoryShowcaseCardProps) {
-  return (
-    <Link href={href} className="category-card group flex flex-col">
-      <div className="relative mb-5 aspect-[4/3] bg-[#F7F3EA]">
-        <Image
-          src={image}
-          alt={title}
-          fill
-          className="object-contain p-5 transition duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, 25vw"
-        />
-      </div>
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h3 className="font-heading text-base font-medium tracking-wide text-[#111111]">
-            {title}
-          </h3>
-          <p className="mt-2 text-xs leading-6 text-[#5c5348]">
-            {description}
-          </p>
-        </div>
-        <ArrowRight className="size-4 shrink-0 text-[#D6B25E]/60 transition group-hover:translate-x-1 group-hover:text-[#D6B25E]" />
-      </div>
-    </Link>
   );
 }

@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Badge } from "@/components/ui/badge";
+import { PageContent } from "@/components/layout/PageHero";
+import { PageHero } from "@/components/layout/PageHero";
 import { CartProvider } from "@/components/CartProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { MISSING_INFO } from "@/lib/constants";
@@ -41,43 +42,49 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       .map((image) => image.image_url) ?? []),
   ];
 
+  const specs = [
+    { label: "Dimenzije", value: product.dimensions ?? MISSING_INFO },
+    { label: "Boja", value: product.product_color?.name ?? product.color ?? MISSING_INFO },
+    { label: "Materijal", value: product.material ?? MISSING_INFO },
+    { label: "Dostupnost", value: product.availability ?? MISSING_INFO },
+  ];
+
   return (
     <CartProvider>
       <Header />
-      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-6 text-sm text-muted-foreground">
-          <Link href="/proizvodi" className="hover:text-primary">
-            Proizvodi
-          </Link>
-          {product.category ? (
-            <>
-              {" / "}
-              <Link
-                href={`/kategorije/${product.category.slug}`}
-                className="hover:text-primary"
-              >
-                {product.category.name}
-              </Link>
-            </>
-          ) : null}
-          {" / "}
-          <span>{product.name}</span>
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-2">
+      <PageHero
+        label={product.category?.name ?? "Proizvod"}
+        title={product.name}
+        description={product.short_description ?? undefined}
+        breadcrumbs={[
+          { label: "Početna", href: "/" },
+          { label: "Proizvodi", href: "/proizvodi" },
+          ...(product.category
+            ? [
+                {
+                  label: product.category.name,
+                  href: `/kategorije/${product.category.slug}`,
+                },
+              ]
+            : []),
+          { label: product.name },
+        ]}
+      />
+      <PageContent>
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-4">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+            <div className="relative aspect-[4/3] overflow-hidden border border-[#E6D8C5] bg-white">
               {gallery[0] ? (
                 <Image
                   src={gallery[0]}
                   alt={product.name}
                   fill
-                  className="object-cover"
+                  className="object-contain p-8"
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               ) : (
-                <div className="flex size-full items-center justify-center text-muted-foreground">
+                <div className="flex size-full items-center justify-center text-[#5c5348]">
                   Nema slike
                 </div>
               )}
@@ -87,13 +94,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {gallery.slice(1).map((image) => (
                   <div
                     key={image}
-                    className="relative aspect-square overflow-hidden rounded-xl bg-muted"
+                    className="relative aspect-square overflow-hidden border border-[#E6D8C5] bg-white"
                   >
                     <Image
                       src={image}
                       alt={product.name}
                       fill
-                      className="object-cover"
+                      className="object-contain p-2"
                       sizes="120px"
                     />
                   </div>
@@ -105,68 +112,69 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div>
             <div className="flex flex-wrap gap-2">
               {product.is_on_sale ? (
-                <Badge className="bg-destructive text-destructive-foreground">
-                  Akcija
-                </Badge>
+                <span className="premium-badge premium-badge-sale">Akcija</span>
               ) : null}
-              {product.is_featured ? <Badge variant="secondary">Istaknuto</Badge> : null}
+              {product.is_featured ? (
+                <span className="premium-badge premium-badge-muted">
+                  Istaknuto
+                </span>
+              ) : null}
             </div>
-            <h1 className="mt-4 text-4xl font-bold text-foreground">
-              {product.name}
-            </h1>
-            {product.short_description ? (
-              <p className="mt-4 text-lg text-muted-foreground">
-                {product.short_description}
-              </p>
-            ) : null}
 
-            <div className="mt-6 flex items-center gap-3">
-              <span className="text-3xl font-bold text-primary">
+            <div className="mt-6 flex items-baseline gap-4">
+              <span
+                className={
+                  product.is_on_sale
+                    ? "catalog-product-price-sale text-4xl font-semibold"
+                    : "catalog-product-price text-4xl font-semibold"
+                }
+              >
                 {formatPrice(Number(product.price))}
               </span>
               {product.is_on_sale && product.old_price ? (
-                <span className="text-lg text-muted-foreground line-through">
+                <span className="text-xl text-[#5c5348]/60 line-through">
                   {formatPrice(Number(product.old_price))}
                 </span>
               ) : null}
             </div>
 
-            <dl className="mt-8 grid gap-3 text-sm">
-              <div className="flex justify-between border-b border-border/60 py-2">
-                <dt className="text-muted-foreground">Dimenzije</dt>
-                <dd>{product.dimensions ?? MISSING_INFO}</dd>
-              </div>
-              <div className="flex justify-between border-b border-border/60 py-2">
-                <dt className="text-muted-foreground">Boja</dt>
-                <dd>{product.color ?? MISSING_INFO}</dd>
-              </div>
-              <div className="flex justify-between border-b border-border/60 py-2">
-                <dt className="text-muted-foreground">Materijal</dt>
-                <dd>{product.material ?? MISSING_INFO}</dd>
-              </div>
-              <div className="flex justify-between border-b border-border/60 py-2">
-                <dt className="text-muted-foreground">Dostupnost</dt>
-                <dd>{product.availability ?? MISSING_INFO}</dd>
-              </div>
-            </dl>
+            <div className="spec-table mt-8">
+              {specs.map((spec) => (
+                <div key={spec.label} className="spec-table-row">
+                  <dt className="text-[#5c5348]">{spec.label}</dt>
+                  <dd className="font-medium text-[#111111]">{spec.value}</dd>
+                </div>
+              ))}
+            </div>
 
             <div className="mt-8">
-              <AddToCartButton product={product} className="w-full sm:w-auto" />
+              <AddToCartButton
+                product={product}
+                variant="primary"
+                className="w-full sm:w-auto"
+              />
             </div>
 
             {product.description ? (
-              <div className="mt-10 space-y-3">
-                <h2 className="text-xl font-semibold text-foreground">
+              <div className="premium-panel mt-10">
+                <h2 className="font-heading text-xl font-medium text-[#111111]">
                   Opis proizvoda
                 </h2>
-                <p className="whitespace-pre-line leading-7 text-muted-foreground">
+                <p className="mt-4 whitespace-pre-line leading-8 text-[#5c5348]">
                   {product.description}
                 </p>
               </div>
             ) : null}
+
+            <Link
+              href="/proizvodi"
+              className="btn-gold-dark mt-8 inline-flex"
+            >
+              Nazad na katalog
+            </Link>
           </div>
         </div>
-      </main>
+      </PageContent>
       <Footer />
       <Toaster />
     </CartProvider>

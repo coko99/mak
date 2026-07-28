@@ -24,7 +24,7 @@ export function BrandMark({
       <span
         className={cn(
           "mt-1 block text-[9px] font-semibold tracking-[0.32em] sm:text-[10px]",
-          onDark ? "text-[#F3DFA2]/70" : "text-[#5c5348]",
+          onDark ? "text-gold-label" : "text-[#5c5348]",
         )}
       >
         NAMEŠTAJ

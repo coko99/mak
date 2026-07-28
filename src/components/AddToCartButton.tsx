@@ -3,7 +3,6 @@
 import { ShoppingBag } from "lucide-react";
 
 import { useCart } from "@/components/CartProvider";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 
@@ -11,18 +10,25 @@ interface AddToCartButtonProps {
   product: Product;
   quantity?: number;
   className?: string;
+  variant?: "primary" | "dark";
 }
 
 export function AddToCartButton({
   product,
   quantity = 1,
   className,
+  variant = "dark",
 }: AddToCartButtonProps) {
   const { addItem } = useCart();
 
   return (
-    <Button
-      className={cn(className)}
+    <button
+      type="button"
+      className={cn(
+        variant === "primary" ? "btn-gold-primary" : "btn-gold-dark",
+        "justify-center",
+        className,
+      )}
       onClick={() =>
         addItem(
           {
@@ -36,8 +42,8 @@ export function AddToCartButton({
         )
       }
     >
-      <ShoppingBag className="mr-2 size-4" />
+      <ShoppingBag className="size-4" />
       Dodaj u korpu
-    </Button>
+    </button>
   );
 }

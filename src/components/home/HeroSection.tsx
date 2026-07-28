@@ -4,7 +4,10 @@ import { ArrowRight } from "lucide-react";
 
 export function HeroSection() {
   return (
-    <section className="relative aspect-[16/9] min-h-[32rem] max-h-[92vh] w-full overflow-hidden bg-[#080808]">
+    <div className="neon-hero-frame">
+      <span className="neon-border-glow neon-hero-neon" aria-hidden />
+      <span className="neon-border-track neon-hero-neon" aria-hidden />
+      <section className="neon-hero-inner relative aspect-[16/9] min-h-[32rem] max-h-[92vh] w-full overflow-hidden bg-[#080808]">
       {/* Background image — furniture on the right */}
       <div className="absolute inset-0">
         <Image
@@ -38,7 +41,7 @@ export function HeroSection() {
       {/* Content — left side */}
       <div className="relative mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
         <div className="max-w-xl py-16 lg:max-w-2xl lg:py-20">
-          <p className="text-gold-label mb-5 text-[#F3DFA2]">
+          <p className="text-gold-label mb-5">
             MAK Nameštaj
           </p>
           <h1 className="font-heading text-4xl leading-[1.06] font-medium text-[#F8F5EF] sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
@@ -63,9 +66,10 @@ export function HeroSection() {
 
       {/* Bottom edge */}
       <div
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#D6B25E]/35 to-transparent"
+        className="absolute inset-x-0 bottom-0 z-[2] h-px bg-gradient-to-r from-transparent via-[#D6B25E]/35 to-transparent"
         aria-hidden
       />
-    </section>
+      </section>
+    </div>
   );
 }

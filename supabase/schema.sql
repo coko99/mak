@@ -75,6 +75,7 @@ CREATE INDEX product_images_product_id_idx ON product_images(product_id);
 CREATE TABLE orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_number TEXT NOT NULL UNIQUE,
+  access_token UUID NOT NULL DEFAULT gen_random_uuid(),
   customer_name TEXT NOT NULL,
   customer_phone TEXT NOT NULL,
   customer_email TEXT NOT NULL,
@@ -93,6 +94,7 @@ CREATE TABLE orders (
 
 CREATE INDEX orders_status_idx ON orders(status);
 CREATE INDEX orders_created_at_idx ON orders(created_at DESC);
+CREATE UNIQUE INDEX orders_access_token_idx ON orders(access_token);
 
 -- Order items
 CREATE TABLE order_items (
@@ -180,9 +182,8 @@ CREATE POLICY "Admin manage product images" ON product_images
     EXISTS (SELECT 1 FROM admin_users WHERE user_id = auth.uid())
   );
 
--- Anyone can create orders (checkout)
-CREATE POLICY "Public insert orders" ON orders
-  FOR INSERT WITH CHECK (true);
+-- Orders se kreiraju isključivo preko server action (service role)
+-- Public insert policies uklonjene iz bezbednosnih razloga
 
 CREATE POLICY "Admin read orders" ON orders
   FOR SELECT USING (
@@ -193,9 +194,6 @@ CREATE POLICY "Admin update orders" ON orders
   FOR UPDATE USING (
     EXISTS (SELECT 1 FROM admin_users WHERE user_id = auth.uid())
   );
-
-CREATE POLICY "Public insert order items" ON order_items
-  FOR INSERT WITH CHECK (true);
 
 CREATE POLICY "Admin read order items" ON order_items
   FOR SELECT USING (
